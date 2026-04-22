@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pokédex - Detalhes</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="./assets/favicon.svg" />
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+      .pokemon-img-container {
+        padding: 33px;
+        display: flex;
+        justify-content: center;
+        height: 221px;
+      }
+      .sprite-3d {
+        max-height: 140px;
+        image-rendering: pixelated;
+      }
+      .info-label {
+        font-weight: bold;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <div class="container mt-5">
+      <h1 class="text-center mb-5">Detalhes do Pokémon</h1>
+      <div id="lista-pokemon" class="row row-cols-1 row-cols-md-4 g-4"></div>
+    </div>
+    <div class="container mt-5 d-flex justify-content-center">
+      <div
+        id="conteudo-detalhes"
+        class="card shadow border-0 rounded-4 p-4"
+        style="width: 25rem"
+      >
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-2">Buscando dados...</p>
+        </div>
+      </div>
+    </div>
+    <script>
+      const BASE_URL = "https://pokeapi.co/api/v2/";
+
+      const api = axios.create({
+        baseURL: BASE_URL,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      async function carregarDetalhes() {
+        let elemento = document.getElementById("conteudo-detalhes");
+
+        const params = new URLSearchParams(window.location.search);
+        const idParam = params.get("id");
+
+        try {
+          let resposta = await api.get(`pokemon/${idParam}`);
+          let p = resposta.data;
+
+          const idFormatado = p.id.toString().padStart(3, "0");
+
+          const hp = p.stats[0].base_stat;
+          const atk = p.stats[1].base_stat;
+          const def = p.stats[2].base_stat;
+
+          let nome = p.name;
+          let urlShowdown = `https://play.pokemonshowdown.com/sprites/ani/${nome}.gif`;
+
+          const coresTipos = {
+            fire: "#EE8130",
+            water: "#6390F0",
+            grass: "#7AC74C", 
+            electric: "#F7D02C",
+            ice: "#96D9D6",
+            fighting: "#C22E28",
+            poison: "#A33EA1",
+            ground: "#E2BF65",
+            flying: "#A98FF3",
+            psychic: "#F95587",
+            bug: "#A6B91A",
+            rock: "#B6A136",
+            ghost: "#735797",
+            dragon: "#6F35FC",
+            dark: "#705746",
+            steel: "#B7B7CE",
+            fairy: "#D685AD",
+            normal: "#A8A77A",
+          };
+
+          let badgesTipos = "";
+          p.types.forEach((t) => {
+            const nomeTipo = t.type.name;
+            const cor = coresTipos[nomeTipo] || "#777";
+
+            badgesTipos += `<span class="badge text-capitalize" style="background-color: ${cor}; margin-right: 5px; font-size: 15px">${nomeTipo}</span>`;
+          });
+
+          elemento.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="text-capitalize m-0 fw-bold">${nome}</h2>
+                    <span class="badge bg-dark rounded-pill" style="font-size: 15px;">#${idFormatado}</span>
+                </div>
+
+                <div class="pokemon-img-container">
+                    <img src="${urlShowdown}" class="sprite-3d" alt="${nome}">
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="text-center mb-4">
+                        ${badgesTipos}
+                    </div>
+
+                    <div class="row text-center mb-4 pb-3 border-bottom">
+                        <div class="col border-end">
+                            <div class="info-label text-muted small uppercase">Peso</div>
+                            <div class="fw-bold">${p.weight / 10} kg</div>
+                        </div>
+                        <div class="col">
+                            <div class="info-label text-muted small uppercase">Altura</div>
+                            <div class="fw-bold">${p.height / 10} m</div>
+                        </div>
+                    </div>
+
+                    <div class="stats-container bg-light rounded-3 p-3">
+                        <div class="d-flex justify-content-around">
+                            <div class="text-center">
+                                <div class="small text-muted fw-bold">HP</div>
+                                <div class="text-success fw-bold" style="font-size: 1.2rem;">${hp}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="small text-muted fw-bold">ATK</div>
+                                <div class="text-danger fw-bold" style="font-size: 1.2rem;">${atk}</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="small text-muted fw-bold">DEF</div>
+                                <div class="text-primary fw-bold" style="font-size: 1.2rem;">${def}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <a href="index.html" class="btn btn-secondary mt-4 w-100 rounded-pill">
+                        Voltar para a Lista
+                    </a>
+                </div>
+            `;
+        } catch (erro) {
+          console.error(erro);
+          elemento.innerHTML = `
+                <div class="alert alert-danger text-center">
+                    Erro ao carregar detalhes.
+                    <br><a href="index.html" class="btn btn-sm btn-outline-danger mt-2">Voltar</a>
+                </div>
+            `;
+        }
+      }
+
+      carregarDetalhes();
+    </script>
+  </body>
+</html>
